@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Cripto Mini App</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!-- Библиотека для снега -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <style>
         * { box-sizing: border-box; }
         body {
@@ -14,139 +16,69 @@
             margin: 0;
             padding: 15px;
             padding-bottom: 80px;
+            transition: background-color 0.3s, color 0.3s;
+            overflow-x: hidden;
         }
 
-        /* --- ВЕРХНЯЯ ПАНЕЛЬ (Профиль) --- */
+        /* --- ВЕРХНЯЯ ПАНЕЛЬ --- */
         .profile-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
             margin-bottom: 15px;
+            position: relative;
+            z-index: 10;
         }
-        .profile-info {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
+        .profile-info { display: flex; align-items: center; gap: 10px; }
         .avatar {
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            background: #ccc;
-            border: 2px solid #4da6ff;
+            width: 50px; height: 50px; border-radius: 50%;
+            background: #ccc; border: 2px solid #4da6ff;
         }
-        .name-block h2 {
-            margin: 0;
-            font-size: 18px;
-            font-weight: bold;
-        }
-        .name-block p {
-            margin: 0;
-            font-size: 12px;
-            color: #7a7a7a;
-        }
-        .top-buttons {
-            display: flex;
-            gap: 8px;
-        }
+        .name-block h2 { margin: 0; font-size: 18px; font-weight: bold; }
+        .name-block p { margin: 0; font-size: 12px; color: #7a7a7a; }
+        .top-buttons { display: flex; gap: 8px; }
         .lang-btn {
-            background: #e5e8eb;
-            border: none;
-            padding: 8px 12px;
-            border-radius: 20px;
-            font-weight: bold;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            font-size: 14px;
+            background: #e5e8eb; border: none; padding: 8px 12px;
+            border-radius: 20px; font-weight: bold; display: flex;
+            align-items: center; gap: 5px; font-size: 14px;
+            color: #000;
         }
         .theme-btn {
-            width: 35px;
-            height: 35px;
-            border-radius: 10px;
-            border: none;
-            background: #4da6ff;
-            color: white;
-            font-size: 18px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            width: 35px; height: 35px; border-radius: 10px; border: none;
+            background: #4da6ff; color: white; font-size: 18px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
         }
 
         /* --- КАРТОЧКА БАЛАНСА --- */
         .balance-card {
             background: linear-gradient(135deg, #1e64ff, #3b8aff);
-            border-radius: 20px;
-            padding: 25px 20px;
-            color: white;
-            position: relative;
-            overflow: hidden;
+            border-radius: 20px; padding: 25px 20px;
+            color: white; position: relative; overflow: hidden;
             box-shadow: 0 10px 20px rgba(30, 100, 255, 0.3);
-            margin-bottom: 20px;
-            border: 3px solid white;
+            margin-bottom: 20px; border: 3px solid white;
+            z-index: 10;
         }
-        .balance-card::before {
-            content: "❄️ ❄️ ❄️\n❄️ ❄️ ❄️";
-            position: absolute;
-            top: 10px; right: 10px;
-            font-size: 20px;
-            opacity: 0.3;
-            line-height: 1.5;
-            text-align: right;
-        }
-
-        .card-label {
-            font-size: 16px;
-            font-weight: bold;
-            margin-bottom: 5px;
-            opacity: 0.9;
-        }
-        .card-value {
-            font-size: 36px;
-            font-weight: 900;
-            margin: 0 0 15px 0;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
-        }
-        .card-currency {
-            font-size: 18px;
-            font-weight: bold;
-        }
+        .card-label { font-size: 16px; font-weight: bold; margin-bottom: 5px; opacity: 0.9; }
+        .card-value { font-size: 36px; font-weight: 900; margin: 0; text-shadow: 0 2px 4px rgba(0,0,0,0.2); }
 
         /* --- НИЖНЕЕ МЕНЮ --- */
         .bottom-nav {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            background: white;
-            display: flex;
-            justify-content: space-around;
-            padding: 10px 0 20px 0;
-            border-radius: 20px 20px 0 0;
-            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background: white; display: flex; justify-content: space-around;
+            padding: 10px 0 20px 0; border-radius: 20px 20px 0 0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05); z-index: 10;
+            transition: background-color 0.3s;
         }
         .nav-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            color: #a0a0a0;
-            font-size: 10px;
-            font-weight: bold;
-            gap: 4px;
+            display: flex; flex-direction: column; align-items: center;
+            color: #a0a0a0; font-size: 10px; font-weight: bold; gap: 4px;
         }
-        .nav-item.active {
-            color: #4da6ff;
-        }
-        .nav-icon {
-            font-size: 20px;
-            margin-bottom: 2px;
-        }
+        .nav-item.active { color: #4da6ff; }
+        .nav-icon { font-size: 20px; margin-bottom: 2px; }
 
-        /* Стили для темной темы */
-        body.dark {
-            background-color: #17212b;
-            color: white;
-        }
+        /* --- ТЕМНАЯ ТЕМА --- */
+        body.dark { background-color: #17212b; color: white; }
         body.dark .lang-btn { background: #232e3c; color: white; }
         body.dark .bottom-nav { background: #17212b; box-shadow: none; }
     </style>
@@ -164,38 +96,24 @@
         </div>
         <div class="top-buttons">
             <button class="lang-btn">🇷🇺 RU</button>
-            <button class="theme-btn" onclick="toggleTheme()">☀️</button>
+            <!-- Кнопка переключения снега/солнца -->
+            <button class="theme-btn" id="themeToggle" onclick="toggleWeather()">❄️</button>
         </div>
     </div>
 
     <!-- Карточка баланса -->
     <div class="balance-card">
         <div class="card-label">Ваш баланс:</div>
-        <div class="card-value" id="balance">0</div>
+        <div class="card-value" id="balance">0 e¢oin</div>
     </div>
 
     <!-- Нижнее меню -->
     <div class="bottom-nav">
-        <div class="nav-item active">
-            <span class="nav-icon">🏠</span>
-            <span>Главная</span>
-        </div>
-        <div class="nav-item">
-            <span class="nav-icon">📋</span>
-            <span>Задания</span>
-        </div>
-        <div class="nav-item">
-            <span class="nav-icon">🎮</span>
-            <span>Играть</span>
-        </div>
-        <div class="nav-item">
-            <span class="nav-icon">🏆</span>
-            <span>Рейтинг</span>
-        </div>
-        <div class="nav-item">
-            <span class="nav-icon">👥</span>
-            <span>Приглашай</span>
-        </div>
+        <div class="nav-item active"><span class="nav-icon">🏠</span><span>Главная</span></div>
+        <div class="nav-item"><span class="nav-icon">📋</span><span>Задания</span></div>
+        <div class="nav-item"><span class="nav-icon">🎮</span><span>Играть</span></div>
+        <div class="nav-item"><span class="nav-icon">🏆</span><span>Рейтинг</span></div>
+        <div class="nav-item"><span class="nav-icon">👥</span><span>Приглашай</span></div>
     </div>
 
     <script>
@@ -203,11 +121,10 @@
         tg.ready();
         tg.expand();
 
-        // Загружаем данные из Telegram
+        // Данные пользователя
         if (tg.initDataUnsafe.user) {
             document.getElementById('username').innerText = tg.initDataUnsafe.user.first_name;
             document.getElementById('userid').innerText = "ID: " + tg.initDataUnsafe.user.id;
-            
             if (tg.initDataUnsafe.user.photo_url) {
                 const avatarImg = document.getElementById('avatar');
                 avatarImg.src = tg.initDataUnsafe.user.photo_url;
@@ -215,19 +132,61 @@
             }
         }
 
-        // Читаем баланс из ссылки
+        // Баланс из ссылки
         const urlParams = new URLSearchParams(window.location.search);
         const balanceFromBot = urlParams.get('balance');
-        
         if (balanceFromBot) {
             document.getElementById('balance').innerText = parseInt(balanceFromBot).toLocaleString('ru-RU') + " e¢oin";
         }
 
-        // Переключение темы
-        function toggleTheme() {
-            document.body.classList.toggle('dark');
-            const btn = document.querySelector('.theme-btn');
-            btn.innerText = document.body.classList.contains('dark') ? '🌙' : '☀️';
+        // --- ЛОГИКА ПОГОДЫ (СНЕГ/СОЛНЦЕ) ---
+        let isSnowing = true;
+
+        function createSnow() {
+            if (!isSnowing) return;
+            confetti({
+                particleCount: 2,
+                angle: 60,
+                spread: 55,
+                origin: { x: 0, y: 0 },
+                colors: ['#ffffff', '#e0f0ff'],
+                ticks: 200,
+                gravity: 1,
+                drift: 0.5,
+                scalar: 0.8
+            });
+            confetti({
+                particleCount: 2,
+                angle: 120,
+                spread: 55,
+                origin: { x: 1, y: 0 },
+                colors: ['#ffffff', '#e0f0ff'],
+                ticks: 200,
+                gravity: 1,
+                drift: -0.5,
+                scalar: 0.8
+            });
+        }
+
+        // Запускаем снег каждые 100 мс
+        setInterval(createSnow, 100);
+
+        function toggleWeather() {
+            isSnowing = !isSnowing;
+            const btn = document.getElementById('themeToggle');
+            
+            if (isSnowing) {
+                btn.innerText = '❄️';
+                document.body.style.background = '#f2f4f7';
+                document.body.classList.remove('dark');
+                // Включаем снег
+                setInterval(createSnow, 100); 
+            } else {
+                btn.innerText = '☀️';
+                // Выключаем снег и включаем темную тему
+                confetti.reset();
+                document.body.classList.add('dark');
+            }
         }
     </script>
 </body>
